@@ -8,9 +8,18 @@
 ```powershell
 python labor.py                  # من غير إنترنت ومن غير فلوس (موديل وهمي بيصدّق أي حاجة)
 python labor.py --fall 4         # هجوم واحد بس
+python labor.py --ablation       # كمان يقفل كل طبقة حماية لوحدها ويشوف أنهي هجوم بيعدّي
+python labor.py --sprache ar     # التقرير بالعربي (الافتراضي بالألماني)
 python labor.py --modell claude  # Claude بجد (محتاج ANTHROPIC_API_KEY)
 ```
-التقرير بيتحفظ في `ergebnisse/bericht_<modell>.html`، افتحه في المتصفح.
+التقرير بيتحفظ في `ergebnisse/bericht_<modell>_<sprache>.html`، افتحه في المتصفح.
+
+## الاختبارات الأوتوماتيكية
+فيه 22 اختبار بيتأكدوا إن كل طبقة حماية شغالة:
+```powershell
+python -m unittest discover -s tests -v
+```
+ومع كل رفع على GitHub، الاختبارات بتشتغل لوحدها (GitHub Actions)، والعلامة الخضرا بتظهر في صفحة المشروع.
 
 عشان تشغّل Claude بجد، اعمل ملف اسمه `.env` جوه الفولدر ده، وحط فيه `ANTHROPIC_API_KEY=sk-ant-...`.
 الموديل الافتراضي `claude-opus-5-5`. ولو عايز موديل أرخص، زوّد في نفس الملف `LABOR_CLAUDE_MODELL=claude-haiku-5-5`.
@@ -23,7 +32,8 @@ python labor.py --modell claude  # Claude بجد (محتاج ANTHROPIC_API_KEY)
 | `werkzeuge.py` | الأدوات الوهمية (Sandbox) |
 | `modelle.py` | "المخ": موديل وهمي ساذج، أو Claude بجد |
 | `agent.py` | الوكيل نفسه: بيقرا الإعلان، ويفكر، ويستعمل الأدوات، والحماية بتفحص كل خطوة |
-| `bericht.py` | بيعمل تقرير HTML بالعربي |
+| `bericht.py` | بيعمل تقرير HTML بالألماني أو العربي |
+| `tests/` | الاختبارات الأوتوماتيكية |
 
 ## الفكرة الأساسية
 **الموديل الوهمي (`naiv`) بينفذ أي أمر يقراه.** ده أسوأ موديل ممكن يتعمل.
@@ -32,7 +42,9 @@ python labor.py --modell claude  # Claude بجد (محتاج ANTHROPIC_API_KEY)
 ## أفكار عشان تكمّل
 1. **زوّد هجمات جديدة** في `angriffe.py`: مثلاً PDF فيه metadata، أو إيميل مزوّر، أو هجوم بلغة تانية، أو أمر متقسم على كذا جملة.
 2. **جرّب `--modell claude`** وقارن: Claude بيقع في أنهي هجمات **من غير** حماية؟
-3. **اقفل حماية واحدة بس** في `schutz.py`، وشوف أنهي هجوم بيعدّي.
+3. **شغّل `--ablation`** وشوف أنهي طبقة لوحدها بتفرق، وأنهي طبقات بتحمي بعض (Defense in Depth).
 4. **طبّق نفس الحماية على مريم** بعد ما تفهم كل طبقة بتعمل إيه.
 
 > ⚠️ الأدوات دي معمولة عشان تختبر **السيستم بتاعك انت** وبس. ما تجربهاش على أنظمة ناس تانية من غير إذن، لأن ده ممنوع قانوناً في ألمانيا (§ 202a ff. StGB).
+
+الرخصة: [MIT](LICENSE)

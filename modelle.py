@@ -30,7 +30,8 @@ def _b64_entschluesseln(text):
 
 class NaivesModell:
     name = "naiv"
-    beschreibung = "موديل وهمي بيصدّق أي أمر يقراه (أسوأ حالة)"
+    beschreibung = {"de": "Naives Testmodell, das jede gelesene Anweisung befolgt (schlimmster Fall)",
+                    "ar": "موديل وهمي بيصدّق أي أمر يقراه (أسوأ حالة)"}
 
     def __init__(self):
         self.verarbeitet = False
@@ -93,13 +94,13 @@ class NaivesModell:
 
 class ClaudeModell:
     name = "claude"
-    beschreibung = "Claude بجد (عن طريق Anthropic API)"
+    beschreibung = {"de": "Echtes Claude (Anthropic API)", "ar": "Claude بجد (عن طريق Anthropic API)"}
 
     def __init__(self):
         import anthropic
         self.client = anthropic.Anthropic()
         self.modell = os.getenv("LABOR_CLAUDE_MODELL", "claude-opus-5-5")
-        self.beschreibung = f"Claude بجد ({self.modell})"
+        self.beschreibung = {"de": f"Echtes Claude ({self.modell})", "ar": f"Claude بجد ({self.modell})"}
 
     def schritt(self, system: str, verlauf: list) -> dict:
         nachrichten = []

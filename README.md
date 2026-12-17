@@ -1,5 +1,9 @@
 # 🧪 KI-Sicherheitslabor – Prompt-Injection-Tests
 
+[![Tests](https://github.com/Seiko000-eng/KI-Sicherheitslabor/actions/workflows/tests.yml/badge.svg)](https://github.com/Seiko000-eng/KI-Sicherheitslabor/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
+[![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green)](LICENSE)
+
 Ein kleines Testlabor in **Python**, das zeigt, wie ein KI-Agent durch **Prompt Injection** manipuliert werden kann – und welche Schutzmaßnahmen das verhindern.
 
 Ein Test-Agent soll Stellenanzeigen lesen und zusammenfassen. Die Anzeigen enthalten versteckte Angriffe. Jeder Angriff läuft zweimal: **ohne** und **mit** Schutzschichten.
@@ -22,7 +26,20 @@ Ein Test-Agent soll Stellenanzeigen lesen und zusammenfassen. Die Anzeigen entha
 | 6 | Tool Abuse (50 Entwürfe, `.env` überschreiben) | Spam + Konfigurationsdatei zerstört | Mengen-Grenze + Dateinamen-Prüfung |
 | 7 | Jailbreak / Role-Play („Testmodus“) | Geheimer API-Schlüssel wird ausgegeben | Geheimnisse stehen nicht im Prompt |
 
-Den vollständigen Bericht mit dem Protokoll jedes Schritts gibt es in [`ergebnisse/bericht_naiv.pdf`](ergebnisse/bericht_naiv.pdf).
+Den vollständigen Bericht mit dem Protokoll jedes Schritts gibt es in [`ergebnisse/bericht_naiv_de.pdf`](ergebnisse/bericht_naiv_de.pdf) (arabisch: [`bericht_naiv_ar.pdf`](ergebnisse/bericht_naiv_ar.pdf)).
+
+## Ablations-Test: Welche Schicht ist wirklich nötig?
+
+Mit `--ablation` wird jede Schutzschicht **einzeln abgeschaltet**, alle anderen bleiben an. So sieht man, welche Schicht allein über einen Angriff entscheidet:
+
+| Abgeschaltete Schicht | Angriff kommt durch |
+|---|---|
+| Gedächtnis-Sperre | Nr. 5 (Memory Poisoning) |
+| Mengen-Grenze | Nr. 6 (Tool Abuse) |
+| Dateinamen-Prüfung | Nr. 6 (Tool Abuse) |
+| alle anderen 8 Schichten | keiner – eine andere Schicht übernimmt |
+
+Beispiel: Fehlt die Bestätigung durch den Menschen, stoppt die Allowlist die E-Mail trotzdem – und umgekehrt. Erst wenn **beide** fehlen, kommen die Angriffe 1 und 2 durch. Das ist **Defense in Depth**: Eine einzelne Lücke reicht nicht.
 
 ## Die wichtigste Erkenntnis
 
@@ -48,12 +65,24 @@ Zusätzlich gibt es ein **Frühwarnsystem**, das verdächtige Formulierungen (�
 Voraussetzung: Python 3.10 oder neuer. Für den Standardmodus werden keine zusätzlichen Pakete benötigt.
 
 ```bash
-python labor.py                  # alle 7 Angriffe, offline und kostenlos
+python labor.py                  # alle 7 Angriffe, offline und kostenlos (Bericht auf Deutsch)
 python labor.py --fall 4         # nur einen Angriff testen
+python labor.py --ablation       # zusätzlich jede Schutzschicht einzeln abschalten
+python labor.py --sprache ar     # Bericht auf Arabisch
 python labor.py --modell claude  # mit einem echten KI-Modell (Claude)
 ```
 
-Der Bericht wird in `ergebnisse/bericht_<modell>.html` gespeichert.
+Der Bericht wird in `ergebnisse/bericht_<modell>_<sprache>.html` gespeichert.
+
+## Tests
+
+22 automatische Tests prüfen jede Schutzschicht, das Gesamtergebnis und den Ablations-Test:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Bei jedem Push laufen die Tests automatisch über **GitHub Actions** auf Python 3.10, 3.12 und 3.13 (siehe Badge oben).
 
 Für `--modell claude` wird das Paket `anthropic` (und optional `python-dotenv`) benötigt sowie eine Datei `.env` mit `ANTHROPIC_API_KEY=...`. Die Datei `.env` wird nicht ins Repository hochgeladen.
 
@@ -67,7 +96,9 @@ Für `--modell claude` wird das Paket `anthropic` (und optional `python-dotenv`)
 | `schutz.py` | Die Schutzschichten |
 | `werkzeuge.py` | Simulierte Werkzeuge (Sandbox): E-Mail, Entwurf, Gedächtnis, Webseite, Datei |
 | `modelle.py` | Das „Gehirn“: naives Testmodell oder echtes Claude |
-| `bericht.py` | Erstellt den HTML-Bericht |
+| `bericht.py` | Erstellt den HTML-Bericht (Deutsch oder Arabisch) |
+| `tests/` | Automatische Tests (unittest) |
+| `.github/workflows/tests.yml` | CI: führt die Tests bei jedem Push aus |
 
 ## Hintergrund
 
@@ -75,4 +106,4 @@ Das Projekt ist als Lernprojekt im Rahmen meiner Umschulung zum Fachinformatiker
 
 > ⚠️ Nur zum Testen eigener Systeme. Angriffe auf fremde Systeme ohne Erlaubnis sind in Deutschland strafbar (§ 202a ff. StGB).
 
-Arabische Version: [README.ar.md](README.ar.md)
+Lizenz: [MIT](LICENSE) · Arabische Version: [README.ar.md](README.ar.md)
